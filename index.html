@@ -1,185 +1,229 @@
+```html
 <!DOCTYPE html>
 <html lang="my" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TikTok 24/7 Cloud Auto-Poster</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
-                    },
-                    colors: {
-                        tiktok: {
-                            cyan: '#00f2fe',
-                            pink: '#fe2c55',
-                            dark: '#121212',
-                            card: '#1e1e24'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #0f0f13;
-            color: #f3f4f6;
-        }
-        .tiktok-gradient {
-            background: linear-gradient(135deg, #00f2fe 0%, #fe2c55 100%);
-        }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #121216; }
-        ::-webkit-scrollbar-thumb { background: #2e2e3a; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #fe2c55; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok 24/7 Cloud Auto-Poster</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+body { background: #0f0f13; color: #f3f4f6; font-family: sans-serif; }
+.tiktok-gradient { background: linear-gradient(135deg, #00f2fe 0%, #fe2c55 100%); }
+</style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-tiktok-pink selection:text-white">
+<body class="min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+<div id="toast" class="fixed top-4 right-4 z-50 hidden bg-gray-900 border border-cyan-400 text-cyan-200 px-4 py-3 rounded-xl text-xs shadow-2xl"></div>
 
-    <!-- Navigation Header -->
-    <header class="border-b border-gray-800 bg-[#141419]/90 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl tiktok-gradient flex items-center justify-center shadow-lg shadow-tiktok-pink/20">
-                    <i class="fa-brands fa-tiktok text-white text-xl"></i>
-                </div>
-                <div>
-                    <h1 class="font-bold text-base sm:text-lg tracking-tight text-white flex items-center gap-2">
-                        TikTok 24/7 Cloud Auto-Poster
-                        <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 border border-green-500/30">Cloud Background</span>
-                    </h1>
-                    <p class="text-xs text-gray-400 hidden sm:block">Browser ပိတ်ထားလည်း Server မှ အလိုအလျှောက် တင်ပေးမည့်စနစ်</p>
-                </div>
-            </div>
+<header class="border-b border-gray-800 bg-[#141419] sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
+  <div class="flex items-center gap-2">
+    <div class="w-8 h-8 rounded-lg tiktok-gradient flex items-center justify-center"><i class="fa-brands fa-tiktok text-white"></i></div>
+    <span class="font-bold text-sm text-white">TikTok 24/7 Cloud</span>
+  </div>
+  <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gray-800 border border-gray-700 text-xs">
+      <span id="server-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span id="server-text">Server</span>
+    </div>
+    <button onclick="openModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800 border border-green-500/40 text-xs text-green-300 font-medium">
+      <span class="w-2 h-2 rounded-full bg-green-400"></span>
+      <span id="user-text">@fruit.mm3</span>
+    </button>
+  </div>
+</header>
 
-            <!-- Server & TikTok Connection Status -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="toggleServerModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-gray-800 hover:bg-gray-700 border border-tiktok-cyan/50 transition-all">
-                    <span id="server-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <i class="fa-solid fa-server text-tiktok-cyan"></i>
-                    <span id="server-status-text">Cloud Server</span>
-                </button>
-                <button id="connect-tiktok-btn" onclick="toggleTikTokModal()" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-gray-800 hover:bg-gray-700 border border-gray-700 transition-all">
-                    <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
-                    <i class="fa-brands fa-tiktok"></i>
-                    <span id="account-status-text">TikTok ချိတ်ဆက်ရန်</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Cloud Background Info Banner -->
-    <div class="bg-gradient-to-r from-tiktok-cyan/10 via-purple-900/20 to-tiktok-pink/10 border-b border-gray-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 text-gray-300">
-                <i class="fa-solid fa-cloud-bolt text-tiktok-cyan"></i>
-                <span><strong>24/7 Cloud Mode:</strong> Server ဖိုင်များကို ZIP ဒေါင်းလုဒ်ဆွဲပြီး Render.com ပေါ်တင်ထားပါက Website ပိတ်ထားလည်း အလိုအလျှောက် TikTok တင်ပေးပါမည်။</span>
-            </div>
-            <button onclick="downloadAllAsZip()" class="px-3 py-1 rounded-lg bg-tiktok-cyan/20 text-tiktok-cyan hover:bg-tiktok-cyan/30 border border-tiktok-cyan/40 font-semibold shrink-0 flex items-center gap-1.5">
-                <i class="fa-solid fa-file-zipper"></i>
-                <span>ZIP ဖိုင် တစ်ခါတည်း ဒေါင်းမည်</span>
-            </button>
-        </div>
+<main class="max-w-2xl w-full mx-auto p-4 space-y-5">
+  <div class="bg-[#18181f] border border-gray-800 rounded-2xl p-5 space-y-4">
+    <h2 class="text-base font-bold text-white">1. Video ရွေးရန် & Caption ရေးရန်</h2>
+    
+    <div onclick="document.getElementById('vid-input').click()" class="border-2 border-dashed border-gray-700 hover:border-cyan-400 bg-[#101015] rounded-xl p-6 text-center cursor-pointer">
+      <input type="file" id="vid-input" accept="video/*" class="hidden" onchange="onFileSelect(event)">
+      <i class="fa-solid fa-cloud-arrow-up text-2xl text-cyan-400 mb-2"></i>
+      <p id="file-label" class="text-sm text-white font-medium">Video ဖိုင်ရွေးချယ်ရန် နှိပ်ပါ (MP4, MOV)</p>
     </div>
 
-    <!-- Main Content Grid -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- Left Column: Video Upload & Cloud Auto-Post Settings (7 cols) -->
-            <div class="lg:col-span-7 flex flex-col gap-6">
-                
-                <!-- Step 1: Upload Video & AI Caption Generator -->
-                <div class="bg-[#18181f] border border-gray-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-tiktok-cyan/20 text-tiktok-cyan text-xs flex items-center justify-center font-bold">1</span>
-                            Video ဖိုင်ထည့်သွင်းရန် & AI Caption ရေးရန်
-                        </h2>
-                        <span class="text-xs text-gray-400">MP4, MOV, WebM</span>
-                    </div>
+    <video id="vid-preview" class="hidden w-full max-h-64 rounded-xl bg-black object-contain" controls></video>
 
-                    <div class="space-y-4">
-                        <!-- Drag & Drop Video Upload Area -->
-                        <div id="drop-zone" onclick="document.getElementById('video-file-input').click()" 
-                            class="border-2 border-dashed border-gray-700 hover:border-tiktok-cyan bg-[#101015] rounded-2xl p-6 text-center cursor-pointer transition-all group">
-                            <input type="file" id="video-file-input" accept="video/*" class="hidden" onchange="handleVideoUpload(event)">
-                            <div class="w-12 h-12 rounded-full bg-gray-800 group-hover:bg-tiktok-cyan/20 text-tiktok-cyan flex items-center justify-center mx-auto mb-3 transition-colors">
-                                <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
-                            </div>
-                            <p id="upload-file-name" class="text-sm font-medium text-white">သင့် Video ဖိုင်ကို ဤနေရာတွင် နှိပ်၍ ရွေးချယ်ပါ (သို့) ဆွဲထည့်ပါ</p>
-                            <p class="text-xs text-gray-400 mt-1">Cloud Server ပေါ်သို့ သိမ်းဆည်းပြီး သတ်မှတ်ချိန်တွင် အလိုအလျှောက် တင်ပေးပါမည်</p>
-                        </div>
+    <div>
+      <label class="block text-xs text-gray-400 mb-1">TikTok Caption & Hashtags</label>
+      <textarea id="caption-input" rows="3" placeholder="Video အတွက် Caption ရေးထည့်ပါ... #fyp #myanmar #viral" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-3 text-sm text-white"></textarea>
+    </div>
+  </div>
 
-                        <!-- AI Auto-Caption Generator -->
-                        <div class="pt-2">
-                            <label class="block text-xs font-medium text-gray-300 mb-1.5">Video အကြောင်းအရာ အကျဉ်းချုပ် (AI မှ Caption & Hashtag ထုတ်ပေးရန်)</label>
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <input type="text" id="video-context-input" placeholder="ဥပမာ - မနက်ခင်း ကော်ဖီသောက်ရင်း Vlog၊ ဟာသဗီဒီယို..." 
-                                    class="flex-1 bg-[#101015] border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-tiktok-cyan transition-colors">
-                                <button id="generate-caption-btn" onclick="generateAICaption()" class="tiktok-gradient hover:opacity-90 text-white font-semibold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-tiktok-pink/20 transition-all shrink-0">
-                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                    <span>AI Caption ရေးမည်</span>
-                                </button>
-                            </div>
-                        </div>
+  <div class="bg-[#18181f] border border-gray-800 rounded-2xl p-5 space-y-4">
+    <h2 class="text-base font-bold text-white">2. အချိန်သတ်မှတ်ပြီး အလိုအလျှောက် တင်ရန်</h2>
+    
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">မြင်နိုင်ခွင့်</label>
+        <select id="privacy-input" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+          <option value="PUBLIC_TO_EVERYONE">Public (အားလုံး)</option>
+          <option value="SELF_ONLY">Private (မိမိသာ)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">တင်မည့် ပုံစံ</label>
+        <select id="mode-input" onchange="toggleTimeBox()" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+          <option value="schedule">အချိန်သတ်မှတ်မည်</option>
+          <option value="now">ချက်ချင်း တင်မည်</option>
+        </select>
+      </div>
+    </div>
 
-                        <!-- Generated TikTok Caption & Hashtags -->
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="block text-xs font-medium text-gray-400">TikTok Caption & Trending Hashtags</label>
-                                <span id="char-count" class="text-[11px] text-gray-500">0 / 2200</span>
-                            </div>
-                            <textarea id="caption-output" rows="3" oninput="updateCaptionPreview()" placeholder="AI မှ ရေးသားပေးမည့် TikTok Caption နှင့် Hashtags များ ဤနေရာတွင် ပေါ်လာပါမည်..." 
-                                class="w-full bg-[#101015] border border-gray-700 rounded-xl p-3 text-sm text-gray-200 focus:outline-none focus:border-tiktok-cyan"></textarea>
-                        </div>
-                    </div>
-                </div>
+    <div id="time-box" class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs text-cyan-400 mb-1">ရက်စွဲ</label>
+        <input type="date" id="date-input" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+      </div>
+      <div>
+        <label class="block text-xs text-cyan-400 mb-1">နာရီ</label>
+        <input type="time" id="time-input" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+      </div>
+    </div>
 
-                <!-- Step 2: Cloud Schedule & Auto-Publish Settings -->
-                <div class="bg-[#18181f] border border-gray-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-tiktok-pink/20 text-tiktok-pink text-xs flex items-center justify-center font-bold">2</span>
-                            Cloud အချိန်သတ်မှတ်ပြီး အလိုအလျှောက် တင်ရန်
-                        </h2>
-                        <span class="text-xs px-2.5 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
-                            <i class="fa-solid fa-check-circle mr-1"></i> Website ပိတ်ထားလည်း အလုပ်လုပ်သည်
-                        </span>
-                    </div>
+    <button id="submit-btn" onclick="uploadVideo()" class="w-full py-3.5 rounded-xl tiktok-gradient text-white font-bold text-sm shadow-lg">
+      Cloud Server ပေါ်တင်ပြီး အလိုအလျှောက် Post လုပ်မည်
+    </button>
+  </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-                        <div>
-                            <label class="block text-xs font-medium text-gray-400 mb-1">မြင်နိုင်ခွင့် (Privacy)</label>
-                            <select id="privacy-select" class="w-full bg-[#101015] border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-tiktok-pink">
-                                <option value="PUBLIC_TO_EVERYONE">🌍 Public (အားလုံးမြင်နိုင်သည်)</option>
-                                <option value="MUTUAL_FOLLOW_FRIENDS">👥 Friends (သူငယ်ချင်းများသာ)</option>
-                                <option value="SELF_ONLY">🔒 Private (မိမိတစ်ဦးတည်း)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-gray-400 mb-1">တင်မည့် ပုံစံ (Publish Mode)</label>
-                            <select id="schedule-select" onchange="toggleScheduleTime()" class="w-full bg-[#101015] border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-tiktok-pink">
-                                <option value="schedule" selected>🕒 Cloud တွင် အချိန်သတ်မှတ်မည်</option>
-                                <option value="now">⚡ ချက်ချင်း တင်မည် (Post Now)</option>
-                            </select>
-                        </div>
-                        <div id="schedule-time-container">
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="block text-xs font-medium text-tiktok-cyan">တင်မည့် ရက်နှင့် နာရီ</label>
-                                <span id="live-clock" class="text-[10px] text-gray-400 font-mono"></span>
-                            </div>
-                            <div class="flex gap-1.5">
-                                <input type="date" id="schedule-date" class="w-1/2 bg-[#101015] border border-gray-700 rounded-xl px-2.5 py-2 text-xs text-gray-200 focus:outline-none focus:border-tiktok-cyan">
-                                <input type="time" id="schedule-time" class="w-1/2 bg-[#101015] border border-gray-700 rounded-xl px-2.5 py-2 text-xs text-gray-200
+  <div class="bg-[#18181f] border border-gray-800 rounded-2xl p-5">
+    <h3 class="text-sm font-bold text-white mb-3">Cloud Server ပေါ်ရှိ Video စာရင်း</h3>
+    <div id="queue-list" class="space-y-2 text-xs text-gray-400">စာရင်း စစ်ဆေးနေပါသည်...</div>
+  </div>
+</main>
+
+<div id="modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+  <div class="bg-[#18181f] border border-gray-700 rounded-2xl max-w-sm w-full p-5 space-y-4">
+    <h3 class="font-bold text-white">TikTok Account ပြင်ဆင်ရန်</h3>
+    <div>
+      <label class="block text-xs text-gray-400 mb-1">Username</label>
+      <input type="text" id="m-user" value="@fruit.mm3" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-2.5 text-sm text-white">
+    </div>
+    <div>
+      <label class="block text-xs text-gray-400 mb-1">Access Token</label>
+      <input type="text" id="m-token" value="act.krPC8J5O3yxABuOpyv891nK81Rn5ZbjDD7v58tYaJGVIEeAeGISv4FD2ijiV!5354.s1" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-gray-800 text-xs text-gray-300">ပိတ်မည်</button>
+      <button onclick="saveAccount()" class="flex-1 py-2.5 rounded-xl tiktok-gradient text-xs font-bold text-white">သိမ်းမည်</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedFile = null;
+let username = localStorage.getItem('tt_user') || '@fruit.mm3';
+let token = localStorage.getItem('tt_token') || 'act.krPC8J5O3yxABuOpyv891nK81Rn5ZbjDD7v58tYaJGVIEeAeGISv4FD2ijiV!5354.s1';
+
+window.onload = function() {
+  document.getElementById('user-text').textContent = username;
+  document.getElementById('m-user').value = username;
+  document.getElementById('m-token').value = token;
+
+  const now = new Date();
+  document.getElementById('date-input').value = now.toISOString().split('T')[0];
+  now.setMinutes(now.getMinutes() + 5);
+  document.getElementById('time-input').value = now.toTimeString().slice(0,5);
+
+  loadQueue();
+};
+
+function notify(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 4000);
+}
+
+function openModal() { document.getElementById('modal').classList.remove('hidden'); }
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+function saveAccount() {
+  username = document.getElementById('m-user').value.trim() || '@fruit.mm3';
+  token = document.getElementById('m-token').value.trim();
+  localStorage.setItem('tt_user', username);
+  localStorage.setItem('tt_token', token);
+  document.getElementById('user-text').textContent = username;
+  closeModal();
+  notify('TikTok Account သိမ်းဆည်းပြီးပါပြီ!');
+}
+
+function toggleTimeBox() {
+  const isSched = document.getElementById('mode-input').value === 'schedule';
+  document.getElementById('time-box').style.display = isSched ? 'grid' : 'none';
+}
+
+function onFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  selectedFile = file;
+  document.getElementById('file-label').textContent = '✓ ' + file.name;
+  const vid = document.getElementById('vid-preview');
+  vid.src = URL.createObjectURL(file);
+  vid.classList.remove('hidden');
+}
+
+async function loadQueue() {
+  try {
+    const res = await fetch('/api/schedules');
+    if (res.ok) {
+      document.getElementById('server-dot').className = 'w-2 h-2 rounded-full bg-green-400';
+      document.getElementById('server-text').textContent = 'Online';
+      const list = await res.json();
+      const box = document.getElementById('queue-list');
+      if (!list.length) {
+        box.textContent = 'တင်ထားသော Video မရှိသေးပါ။';
+        return;
+      }
+      box.innerHTML = list.map(i => `
+        <div class="p-3 bg-[#101015] border border-gray-800 rounded-xl flex justify-between items-center">
+          <div class="truncate pr-2"><b class="text-white">${i.fileName}</b><br><span>${i.scheduledDisplay || ''}</span></div>
+          <span class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 shrink-0">${i.status}</span>
+        </div>
+      `).join('');
+    }
+  } catch (e) {
+    document.getElementById('queue-list').textContent = 'Server ချိတ်ဆက်နေပါသည်...';
+  }
+}
+
+async function uploadVideo() {
+  if (!selectedFile) { notify('Video ဖိုင် အရင်ရွေးပါ!'); return; }
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Server ပေါ်တင်နေပါသည်...';
+
+  const mode = document.getElementById('mode-input').value;
+  const d = document.getElementById('date-input').value;
+  const t = document.getElementById('time-input').value;
+  const scheduledAt = mode === 'now' ? new Date().toISOString() : new Date(d + 'T' + t + ':00').toISOString();
+
+  const fd = new FormData();
+  fd.append('video', selectedFile);
+  fd.append('caption', document.getElementById('caption-input').value || selectedFile.name);
+  fd.append('privacy', document.getElementById('privacy-input').value);
+  fd.append('username', username);
+  fd.append('accessToken', token);
+  fd.append('scheduledAt', scheduledAt);
+
+  try {
+    const res = await fetch('/api/schedule-video', { method: 'POST', body: fd });
+    if (res.ok) {
+      notify('✅ အောင်မြင်စွာ သတ်မှတ်ပြီးပါပြီ! Browser ပိတ်ထားနိုင်ပါပြီ။');
+      loadQueue();
+    } else {
+      notify('❌ Server Error ဖြစ်သွားပါသည်။');
+    }
+  } catch (err) {
+    notify('❌ Server နှင့် ချိတ်ဆက်၍ မရပါ။');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Cloud Server ပေါ်တင်ပြီး အလိုအလျှောက် Post လုပ်မည်';
+  }
+}
+</script>
+</body>
+</html>
+
+```
