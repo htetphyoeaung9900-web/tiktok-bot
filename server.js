@@ -21,12 +21,48 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 const DB_FILE = path.join(__dirname, 'schedules.json');
+const TOKEN_FILE = path.join(__dirname, 'tiktok_auth.json');
+
 function loadSchedules() {
     if (!fs.existsSync(DB_FILE)) return [];
     return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
 }
 function saveSchedules(data) {
     fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+}
+
+function loadAuth() {
+    if (!fs.existsSync(TOKEN_FILE)) return {};
+    return JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8'));
+}
+function saveAuth(data) {
+    fs.writeFileSync(TOKEN_FILE, JSON.stringify(data, null, 2));
+}
+
+// TikTok Refresh Token ဖြင့် Access Token အသစ် အလိုအလျှောက် လဲလှယ်ပေးသည့် Function
+async function refreshTikTokToken(clientKey, clientSecret, refreshToken) {
+    const params = new URLSearchParams();
+    params.append('client_key', clientKey);
+    params.append('client_secret', clientSecret);
+    params.append('grant_type', 'refresh_token');
+    params.append('refresh_token', refreshToken);
+
+    const res = await axios.post('https://open.tiktokapis.com/v2/oauth/token/', params.toString(), {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    });
+
+    if (res.data && res.data.access_token) {
+        const updatedAuth = {
+            clientKey,
+            clientSecret,
+            accessToken: res.data.access_token,
+            refreshToken: res.data.refresh_token || refreshToken,
+            updatedAt: Date.now()
+        };
+        saveAuth(updatedAuth);
+        return updatedAuth.accessToken;
+    }
+    throw new Error(res.data?.error_description || 'Token အလိုအလျှောက် သက်တမ်းတိုး၍ မရပါ။');
 }
 
 app.get('/', (req, res) => {
@@ -40,13 +76,17 @@ app.get('/', (req, res) => {
 
 // TikTok Content Posting API v2 သို့ တိုက်ရိုက် Video တင်ပေးသည့် Function
 async function publishVideoToTikTokAPI(task) {
-    const activeToken = task.accessToken || "act.krPC8J5O3yxABuOpyv891nK81Rn5ZbjDD7v58tYaJGVIEeAeGISv4FD2ijiV!5354.s1";
-    if (!activeToken) {
-        throw new Error("TikTok Access Token မရှိသေးပါ။");
+    const savedAuth = loadAuth();
+    let activeToken = task.accessToken || savedAuth.accessToken;
+    const clientKey = task.clientKey || savedAuth.clientKey;
+    const clientSecret = task.clientSecret || savedAuth.clientSecret;
+    const refreshToken = task.refreshToken || savedAuth.refreshToken;
+
+    if (!activeToken && (!clientKey || !clientSecret || !refreshToken)) {
+        throw new Error("TikTok Access Token သို့မဟုတ် Refresh Token မရှိသေးပါ။");
     }
 
-    try {
-        // Step A: Initialize Video Upload on TikTok API v2
+    const attemptUpload = async (tokenToUse) => {
         const initRes = await axios.post(
             'https://open.tiktokapis.com/v2/post/publish/video/init/',
             {
@@ -66,31 +106,43 @@ async function publishVideoToTikTokAPI(task) {
             },
             {
                 headers: {
-                    'Authorization': `Bearer ${activeToken}`,
+                    'Authorization': `Bearer ${tokenToUse}`,
                     'Content-Type': 'application/json; charset=UTF-8'
                 }
             }
         );
 
         if (initRes.data.error && initRes.data.error.code !== 'ok') {
-            throw new Error(`TikTok API Error: ${initRes.data.error.code} - ${initRes.data.error.message}`);
+            throw new Error(`${initRes.data.error.code}: ${initRes.data.error.message}`);
         }
 
         const uploadUrl = initRes.data.data.upload_url;
         const videoBuffer = fs.readFileSync(task.filePath);
 
-        // Step B: Upload Video Binary to TikTok Upload URL
         await axios.put(uploadUrl, videoBuffer, {
             headers: {
                 'Content-Type': 'video/mp4',
                 'Content-Range': `bytes 0-${task.fileSize - 1}/${task.fileSize}`
             }
         });
+    };
 
+    try {
+        await attemptUpload(activeToken);
         return true;
     } catch (err) {
-        const apiErr = err.response?.data?.error?.message || err.response?.data?.message || err.message;
-        throw new Error(apiErr);
+        const errMsg = err.response?.data?.error?.message || err.response?.data?.message || err.message || '';
+        // Token သက်တမ်းကုန်သွားပါက Refresh Token ဖြင့် အလိုအလျှောက် အသစ်ပြန်လဲပြီး ထပ်တင်မည်
+        if ((errMsg.toLowerCase().includes('token') || err.response?.status === 401) && clientKey && clientSecret && refreshToken) {
+            try {
+                const newToken = await refreshTikTokToken(clientKey, clientSecret, refreshToken);
+                await attemptUpload(newToken);
+                return true;
+            } catch (refreshErr) {
+                throw new Error(`Auto-Refresh Failed: ${refreshErr.message}`);
+            }
+        }
+        throw new Error(errMsg);
     }
 }
 
@@ -100,7 +152,13 @@ app.post('/api/schedule-video', upload.single('video'), async (req, res) => {
         if (!req.file) {
             return res.status(400).json({ success: false, error: 'Video ဖိုင် မပါဝင်ပါ။' });
         }
-        const { caption, privacy, username, accessToken, scheduledAt } = req.body;
+        const { caption, privacy, username, accessToken, refreshToken, clientKey, clientSecret, scheduledAt } = req.body;
+        
+        // Token အချက်အလက်များကို Server တွင် သိမ်းဆည်းထားမည်
+        if (accessToken || refreshToken) {
+            saveAuth({ accessToken, refreshToken, clientKey, clientSecret, updatedAt: Date.now() });
+        }
+
         const schedules = loadSchedules();
 
         const newTask = {
@@ -112,13 +170,15 @@ app.post('/api/schedule-video', upload.single('video'), async (req, res) => {
             privacy,
             username,
             accessToken,
+            refreshToken,
+            clientKey,
+            clientSecret,
             scheduledAt,
             scheduledDisplay: new Date(scheduledAt).toLocaleString(),
             status: 'SCHEDULED',
             errorMsg: ''
         };
 
-        // ချက်ချင်း တင်မည် (သို့) အချိန်စေ့နေပြီးသား ဖြစ်ပါက တစ်ခါတည်း တင်မည်
         if (Date.now() >= new Date(scheduledAt).getTime() - 10000) {
             try {
                 await publishVideoToTikTokAPI(newTask);
