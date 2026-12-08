@@ -64,6 +64,59 @@ async function refreshTikTokToken(clientKey, clientSecret, refreshToken) {
     throw new Error(res.data?.error_description || 'Token အလိုအလျှောက် သက်တမ်းတိုး၍ မရပါ။');
 }
 
+app.post('/api/exchange-code', async (req, res) => {
+    try {
+        const { code, clientKey, clientSecret, redirectUri } = req.body;
+        if (!code || !clientKey || !clientSecret) {
+            return res.status(400).json({ success: false, error: 'Code, Client Key သို့မဟုတ် Client Secret မပြည့်စုံပါ။' });
+        }
+
+        const params = new URLSearchParams();
+        params.append('client_key', clientKey);
+        params.append('client_secret', clientSecret);
+        params.append('code', code);
+        params.append('grant_type', 'authorization_code');
+        params.append('redirect_uri', redirectUri);
+
+        const tokenRes = await axios.post('https://open.tiktokapis.com/v2/oauth/token/', params.toString(), {
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+        });
+
+        if (tokenRes.data && tokenRes.data.access_token) {
+            const authData = {
+                clientKey,
+                clientSecret,
+                accessToken: tokenRes.data.access_token,
+                refreshToken: tokenRes.data.refresh_token || '',
+                updatedAt: Date.now()
+            };
+            saveAuth(authData);
+            return res.json({ success: true, auth: authData });
+        } else {
+            return res.status(400).json({
+                success: false,
+                error: tokenRes.data?.error_description || tokenRes.data?.message || 'Token ထုတ်ယူ၍ မရပါ။'
+            });
+        }
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            error: err.response?.data?.error_description || err.response?.data?.message || err.message
+        });
+    }
+});
+
+app.get('/api/auth-status', (req, res) => {
+    const auth = loadAuth();
+    res.json({
+        hasToken: !!auth.accessToken,
+        accessToken: auth.accessToken || '',
+        refreshToken: auth.refreshToken || '',
+        clientKey: auth.clientKey || '',
+        clientSecret: auth.clientSecret || ''
+    });
+});
+
 app.get('/', (req, res) => {
     const indexPath = path.join(__dirname, 'index.html');
     if (fs.existsSync(indexPath)) {
