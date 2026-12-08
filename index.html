@@ -13,7 +13,7 @@ body { background: #0f0f13; color: #f3f4f6; font-family: sans-serif; }
 </head>
 <body class="min-h-screen flex flex-col">
 
-<div id="toast" class="fixed top-4 right-4 z-50 hidden bg-gray-900 border border-cyan-400 text-cyan-200 px-4 py-3 rounded-xl text-xs shadow-2xl"></div>
+<div id="toast" class="fixed top-4 right-4 z-50 hidden bg-gray-900 border border-cyan-400 text-cyan-200 px-4 py-3 rounded-xl text-xs shadow-2xl max-w-xs"></div>
 
 <header class="border-b border-gray-800 bg-[#141419] sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
   <div class="flex items-center gap-2">
@@ -34,14 +34,19 @@ body { background: #0f0f13; color: #f3f4f6; font-family: sans-serif; }
 
 <main class="max-w-2xl w-full mx-auto p-4 space-y-5">
 
-  <!-- Direct TikTok Token & Auto-Refresh Box -->
+  <!-- 1-Click TikTok OAuth & Auto-Refresh Box -->
   <div class="bg-[#18181f] border border-cyan-500/30 rounded-2xl p-4 space-y-3">
     <div class="flex items-center justify-between">
       <h2 class="text-sm font-bold text-cyan-300 flex items-center gap-1.5">
         <i class="fa-solid fa-key"></i> TikTok Token & Auto-Refresh (၇ ရက် - ၁ နှစ်ခံ)
       </h2>
-      <button type="button" onclick="toggleAdvancedAuth()" class="text-[11px] text-amber-300 underline">Auto-Refresh ချိန်ရန်</button>
+      <span id="token-badge" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">စစ်ဆေးနေသည်</span>
     </div>
+
+    <!-- 1-Click Connect Button -->
+    <button type="button" onclick="connectTikTok1Click()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-pink-500/20 border border-cyan-400/50 text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90">
+      <i class="fa-brands fa-tiktok text-cyan-300"></i> TikTok ချိတ်ဆက်ပြီး Token အသစ် အလိုအလျှောက် ယူမည်
+    </button>
     
     <div class="flex gap-2">
       <input type="text" id="direct-token-input" placeholder="Access Token (act.xxxxxxxx...)" class="flex-1 bg-[#101015] border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
@@ -50,9 +55,9 @@ body { background: #0f0f13; color: #f3f4f6; font-family: sans-serif; }
       </button>
     </div>
 
-    <!-- Auto-Refresh Credentials (Optional for 7-day / Long-term auto renewal) -->
-    <div id="advanced-auth-box" class="hidden pt-2 border-t border-gray-800 space-y-2">
-      <p class="text-[11px] text-gray-400">နေ့တိုင်း Token ပြန်မလဲရအောင် Client Key, Secret နှင့် Refresh Token (rft.xxx) ထည့်ထားပါက Server က အလိုအလျှောက် သက်တမ်းတိုးပေးပါမည်-</p>
+    <!-- Auto-Refresh Credentials -->
+    <div class="pt-2 border-t border-gray-800 space-y-2">
+      <p class="text-[11px] text-gray-400">App Credentials (Token အလိုအလျှောက် သက်တမ်းတိုးရန်):</p>
       <div class="grid grid-cols-2 gap-2">
         <input type="text" id="client-key-input" placeholder="Client Key" class="bg-[#101015] border border-gray-700 rounded-xl px-3 py-2 text-xs text-white">
         <input type="text" id="client-secret-input" placeholder="Client Secret" class="bg-[#101015] border border-gray-700 rounded-xl px-3 py-2 text-xs text-white">
@@ -121,7 +126,6 @@ body { background: #0f0f13; color: #f3f4f6; font-family: sans-serif; }
       </div>
     </div>
 
-    <!-- Real-time Upload Progress Bar -->
     <div id="progress-wrap" class="hidden space-y-1.5">
       <div class="flex justify-between text-xs text-cyan-300 font-bold">
         <span id="progress-status">Server သို့ ပေးပို့နေသည်...</span>
@@ -151,29 +155,86 @@ body { background: #0f0f13; color: #f3f4f6; font-family: sans-serif; }
 let selectedFile = null;
 let username = '@fruit.mm3';
 
-window.onload = function() {
-  document.getElementById('direct-token-input').value = localStorage.getItem('tt_token') || '';
-  document.getElementById('client-key-input').value = localStorage.getItem('tt_ck') || '';
-  document.getElementById('client-secret-input').value = localStorage.getItem('tt_cs') || '';
-  document.getElementById('refresh-token-input').value = localStorage.getItem('tt_rt') || '';
+window.onload = async function() {
+  const savedToken = localStorage.getItem('tt_token') || '';
+  const savedCk = localStorage.getItem('tt_ck') || '';
+  const savedCs = localStorage.getItem('tt_cs') || '';
+  const savedRt = localStorage.getItem('tt_rt') || '';
+
+  document.getElementById('direct-token-input').value = savedToken;
+  document.getElementById('client-key-input').value = savedCk;
+  document.getElementById('client-secret-input').value = savedCs;
+  document.getElementById('refresh-token-input').value = savedRt;
 
   const now = new Date();
   document.getElementById('date-input').value = now.toISOString().split('T')[0];
   now.setMinutes(now.getMinutes() + 5);
   document.getElementById('time-input').value = now.toTimeString().slice(0,5);
 
+  const urlParams = new URLSearchParams(window.location.search);
+  const authCode = urlParams.get('code');
+  if (authCode && savedCk && savedCs) {
+    notify('⏳ TikTok မှ Token အသစ် ထုတ်ယူနေပါသည်...');
+    try {
+      const redirectUri = window.location.origin + '/';
+      const res = await fetch('/api/exchange-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: authCode, clientKey: savedCk, clientSecret: savedCs, redirectUri })
+      });
+      const data = await res.json();
+      if (data.success && data.auth) {
+        localStorage.setItem('tt_token', data.auth.accessToken);
+        localStorage.setItem('tt_rt', data.auth.refreshToken);
+        document.getElementById('direct-token-input').value = data.auth.accessToken;
+        document.getElementById('refresh-token-input').value = data.auth.refreshToken;
+        updateTokenBadge(true);
+        notify('🎉 TikTok Access Token နှင့် Refresh Token အသစ် ရရှိပြီးပါပြီ!');
+        window.history.replaceState({}, document.title, '/');
+      } else {
+        notify('❌ Token ထုတ်မရပါ: ' + (data.error || 'Redirect URI စစ်ဆေးပါ'));
+      }
+    } catch (e) {
+      notify('❌ Server ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်');
+    }
+  } else {
+    updateTokenBadge(!!savedToken || !!savedRt);
+  }
+
   loadQueue();
 };
+
+function updateTokenBadge(hasTok) {
+  const b = document.getElementById('token-badge');
+  if (hasTok) {
+    b.className = 'text-[11px] px-2 py-0.5 rounded bg-green-500/20 text-green-300 font-bold';
+    b.textContent = '✓ Token ချိတ်ပြီး';
+  } else {
+    b.className = 'text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+    b.textContent = 'Token လိုအပ်သည်';
+  }
+}
+
+function connectTikTok1Click() {
+  const ck = document.getElementById('client-key-input').value.trim();
+  const cs = document.getElementById('client-secret-input').value.trim();
+  if (!ck || !cs) {
+    notify('အောက်က Client Key နှင့် Client Secret အကွက် (၂) ခုကို အရင်ဖြည့်ပေးပါ!');
+    return;
+  }
+  localStorage.setItem('tt_ck', ck);
+  localStorage.setItem('tt_cs', cs);
+
+  const redirectUri = encodeURIComponent(window.location.origin + '/');
+  const authUrl = `https://www.tiktok.com/v2/auth/authorize/?client_key=${ck}&scope=video.publish,video.upload&response_type=code&redirect_uri=${redirectUri}&state=12345`;
+  window.location.href = authUrl;
+}
 
 function notify(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.remove('hidden');
-  setTimeout(() => t.classList.add('hidden'), 5000);
-}
-
-function toggleAdvancedAuth() {
-  document.getElementById('advanced-auth-box').classList.toggle('hidden');
+  setTimeout(() => t.classList.add('hidden'), 6000);
 }
 
 function saveDirectToken() {
@@ -182,11 +243,12 @@ function saveDirectToken() {
   const cs = document.getElementById('client-secret-input').value.trim();
   const rt = document.getElementById('refresh-token-input').value.trim();
 
-  if (!t && !rt) { notify('Access Token သို့မဟုတ် Refresh Token ထည့်ပေးပါ!'); return; }
+  if (!t && !rt && !ck) { notify('Token သို့မဟုတ် Client Key ထည့်ပေးပါ!'); return; }
   localStorage.setItem('tt_token', t);
   localStorage.setItem('tt_ck', ck);
   localStorage.setItem('tt_cs', cs);
   localStorage.setItem('tt_rt', rt);
+  updateTokenBadge(!!t || !!rt);
   notify('✅ TikTok Token အချက်အလက်များ သိမ်းဆည်းပြီးပါပြီ!');
 }
 
