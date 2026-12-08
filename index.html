@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="my" class="dark">
 <head>
@@ -39,24 +40,22 @@ body { background: #0f0f13; color: #f3f4f6; font-family: sans-serif; }
     <div onclick="document.getElementById('vid-input').click()" class="border-2 border-dashed border-gray-700 hover:border-cyan-400 bg-[#101015] rounded-xl p-6 text-center cursor-pointer">
       <input type="file" id="vid-input" accept="video/*" class="hidden" onchange="onFileSelect(event)">
       <i class="fa-solid fa-cloud-arrow-up text-2xl text-cyan-400 mb-2"></i>
-      <p id="file-label" class="text-sm text-white font-medium">Video ဖိုင်ရွေးချယ်ရန် နှိပ်ပါ (MP4, MOV)</p>
+      <p id="file-label" class="text-sm text-white font-medium">Video ဖိုင်ရွေးချယ်ရန် နှိပ်ပါ (15-30s အတိုလေးများ ပိုမြန်သည်)</p>
     </div>
 
     <video id="vid-preview" class="hidden w-full max-h-64 rounded-xl bg-black object-contain" controls></video>
 
     <div class="space-y-2.5">
-      <div class="flex items-center justify-between">
-        <label class="text-xs text-amber-300 font-bold">🔥 FYP View အတက်မြန်စေမည့် Viral ခလုတ်များ (နှိပ်တိုင်း အသစ်ပြောင်းသည်)</label>
-      </div>
+      <label class="text-xs text-amber-300 font-bold">🔥 FYP View အတက်မြန်စေမည့် Viral ခလုတ်များ</label>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="applyAIPreset('viral')" class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-pink-500/20 to-amber-500/20 hover:opacity-90 border border-pink-500/40 text-pink-200 text-xs font-bold text-left">🔥 Million View Hook</button>
-        <button type="button" onclick="applyAIPreset('talking')" class="px-3 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-bold text-left">😂 စကားပြော အသီးဟာသ</button>
-        <button type="button" onclick="applyAIPreset('asmr')" class="px-3 py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-xs font-bold text-left">💎 Glass Fruit / ASMR</button>
-        <button type="button" onclick="applyAIPreset('global')" class="px-3 py-2.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-200 text-xs font-bold text-left">🌍 Global + MM Boost</button>
-        <button type="button" onclick="applyAIPreset('comment')" class="px-3 py-2.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-200 text-xs font-bold text-left">💬 Comment များမည့်မေးခွန်း</button>
-        <button type="button" onclick="applyAIPreset('tags')" class="px-3 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-bold text-left">#️⃣ Top 15 Viral Hashtags</button>
+        <button type="button" onclick="applyAIPreset('viral')" class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-pink-500/20 to-amber-500/20 border border-pink-500/40 text-pink-200 text-xs font-bold text-left">🔥 Million View Hook</button>
+        <button type="button" onclick="applyAIPreset('talking')" class="px-3 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 text-xs font-bold text-left">😂 စကားပြော အသီးဟာသ</button>
+        <button type="button" onclick="applyAIPreset('asmr')" class="px-3 py-2.5 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-bold text-left">💎 Glass Fruit / ASMR</button>
+        <button type="button" onclick="applyAIPreset('global')" class="px-3 py-2.5 rounded-xl bg-blue-500/20 border border-blue-500/40 text-blue-200 text-xs font-bold text-left">🌍 Global + MM Boost</button>
+        <button type="button" onclick="applyAIPreset('comment')" class="px-3 py-2.5 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-200 text-xs font-bold text-left">💬 Comment များမည့်မေးခွန်း</button>
+        <button type="button" onclick="applyAIPreset('tags')" class="px-3 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-bold text-left">#️⃣ Top 15 Viral Hashtags</button>
       </div>
-      <textarea id="caption-input" rows="4" placeholder="အသီး AI Video အတွက် Caption ရေးထည့်ပါ..." class="w-full bg-[#101015] border border-gray-700 rounded-xl p-3 text-sm text-white leading-relaxed">🚨 အဆုံးထိ ကြည့်လိုက်ပါ! ဒီအသီးလေး ပြောလိုက်တဲ့ စကားကြောင့် အံ့ဩသွားမယ် 😱🍓 ဘယ်အသီးလေး အချစ်ဆုံးလဲ Comment မှာ ရေးသွားဦးနော် 👇❤️
+      <textarea id="caption-input" rows="4" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-3 text-sm text-white leading-relaxed">🚨 အဆုံးထိ ကြည့်လိုက်ပါ! ဒီအသီးလေး ပြောလိုက်တဲ့ စကားကြောင့် အံ့ဩသွားမယ် 😱🍓 ဘယ်အသီးလေး အချစ်ဆုံးလဲ Comment မှာ ရေးသွားဦးနော် 👇❤️
 
 #fruitai #aifruit #talkingfruit #cutefruit #glassfruit #aivideo #aigenerated #fyp #foryou #fypシ #viral #trending #myanmar #myanmarai #viralmyanmar</textarea>
     </div>
@@ -67,22 +66,22 @@ body { background: #0f0f13; color: #f3f4f6; font-family: sans-serif; }
     
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <label class="block text-xs text-gray-400 mb-1">မြင်နိုင်ခွင့်</label>
+        <label class="block text-xs text-gray-400 mb-1">မြင်နိုင်ခွင့် (Sandbox ဆို Private ရွေးပါ)</label>
         <select id="privacy-input" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-2.5 text-xs text-white">
+          <option value="SELF_ONLY">Private (မိမိသာ - စမ်းသပ်ရန်)</option>
           <option value="PUBLIC_TO_EVERYONE">Public (အားလုံး)</option>
-          <option value="SELF_ONLY">Private (မိမိသာ)</option>
         </select>
       </div>
       <div>
         <label class="block text-xs text-gray-400 mb-1">တင်မည့် ပုံစံ</label>
         <select id="mode-input" onchange="toggleTimeBox()" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-2.5 text-xs text-white">
-          <option value="schedule">အချိန်သတ်မှတ်မည်</option>
           <option value="now">ချက်ချင်း တင်မည်</option>
+          <option value="schedule">အချိန်သတ်မှတ်မည်</option>
         </select>
       </div>
     </div>
 
-    <div id="time-box" class="grid grid-cols-2 gap-3">
+    <div id="time-box" class="hidden grid-cols-2 gap-3">
       <div>
         <label class="block text-xs text-cyan-400 mb-1">ရက်စွဲ</label>
         <input type="date" id="date-input" class="w-full bg-[#101015] border border-gray-700 rounded-xl p-2.5 text-xs text-white">
@@ -93,13 +92,27 @@ body { background: #0f0f13; color: #f3f4f6; font-family: sans-serif; }
       </div>
     </div>
 
+    <!-- Real-time Upload Progress Bar -->
+    <div id="progress-wrap" class="hidden space-y-1.5">
+      <div class="flex justify-between text-xs text-cyan-300 font-bold">
+        <span id="progress-status">Server သို့ ပေးပို့နေသည်...</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full tiktok-gradient transition-all duration-200" style="width: 0%"></div>
+      </div>
+    </div>
+
     <button id="submit-btn" onclick="uploadVideo()" class="w-full py-3.5 rounded-xl tiktok-gradient text-white font-bold text-sm shadow-lg">
-      Cloud Server ပေါ်တင်ပြီး အလိုအလျှောက် Post လုပ်မည်
+      TikTok သို့ တင်မည်
     </button>
   </div>
 
   <div class="bg-[#18181f] border border-gray-800 rounded-2xl p-5">
-    <h3 class="text-sm font-bold text-white mb-3">Cloud Server ပေါ်ရှိ Video စာရင်း</h3>
+    <div class="flex justify-between items-center mb-3">
+      <h3 class="text-sm font-bold text-white">Cloud Server ပေါ်ရှိ Video စာရင်း</h3>
+      <button onclick="loadQueue()" class="text-xs text-cyan-400">↻ Refresh</button>
+    </div>
     <div id="queue-list" class="space-y-2 text-xs text-gray-400">စာရင်း စစ်ဆေးနေပါသည်...</div>
   </div>
 </main>
@@ -144,7 +157,7 @@ function notify(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.remove('hidden');
-  setTimeout(() => t.classList.add('hidden'), 4000);
+  setTimeout(() => t.classList.add('hidden'), 5000);
 }
 
 function openModal() { document.getElementById('modal').classList.remove('hidden'); }
@@ -169,53 +182,43 @@ function onFileSelect(e) {
   const file = e.target.files[0];
   if (!file) return;
   selectedFile = file;
-  document.getElementById('file-label').textContent = '✓ ' + file.name;
+  const mb = (file.size / (1024 * 1024)).toFixed(1);
+  document.getElementById('file-label').textContent = `✓ ${file.name} (${mb} MB)`;
   const vid = document.getElementById('vid-preview');
   vid.src = URL.createObjectURL(file);
   vid.classList.remove('hidden');
-  
-  const cap = document.getElementById('caption-input');
-  if (!cap.value.trim()) applyAIPreset('viral');
 }
 
 function applyAIPreset(type) {
   const cap = document.getElementById('caption-input');
   const topTags = '#fruitai #aifruit #talkingfruit #cutefruit #glassfruit #aivideo #aigenerated #fyp #foryou #fypシ #viral #trending #myanmar #myanmarai #viralmyanmar';
-  
   const presets = {
     viral: [
       `🚨 အဆုံးထိ ကြည့်လိုက်ပါ! ဒီအသီးလေး ပြောလိုက်တဲ့ စကားကြောင့် အံ့ဩသွားမယ် 😱🍓\n\n${topTags}`,
-      `⚠️ ၂ ခါပြန်ကြည့်ရလောက်အောင် ချစ်ဖို့ကောင်းလွန်းတဲ့ AI အသီးလေးတွေ 😍🍉 အသည်းယားရင် Like ပေးသွားဦးနော် ❤️\n\n${topTags}`,
-      `🔥 TikTok မှာ ခေတ်စားနေတဲ့ AI အသီးကမ္ဘာ ✨ ကြည့်ပြီးရင် အချစ်ဆုံးအသီးကို Comment မှာ မန့်သွားဦးနော် 👇🥭\n\n${topTags}`
+      `⚠️ ၂ ခါပြန်ကြည့်ရလောက်အောင် ချစ်ဖို့ကောင်းလွန်းတဲ့ AI အသီးလေးတွေ 😍🍉 အသည်းယားရင် Like ပေးသွားဦးနော် ❤️\n\n${topTags}`
     ],
     talking: [
-      `😂 အသီးလေးတွေ စကားများနေကြတာ ရယ်ရလွန်းလို့ အဆုံးထိ ကြည့်ကြည့်ပါ 🍌🍍 သူငယ်ချင်းတွေကိုလည်း Share ပြလိုက်ဦး!\n\n#talkingfruit #funnyfruit #fruitcomedy #fruitai #aivideo #comedy #fyp #viral #myanmar #myanmarai`,
-      `🗣️ "ငါ့ကို မစားပါနဲ့" လို့ ပြောနေတဲ့ အသီးလေး 😭🍓 သနားစရာလေးလား ရယ်စရာလေးလား ပြောသွားဦး!\n\n#talkingfruits #cutefruit #aistory #fruitai #aivideo #fypシ #trending #myanmar`
+      `😂 အသီးလေးတွေ စကားများနေကြတာ ရယ်ရလွန်းလို့ အဆုံးထိ ကြည့်ကြည့်ပါ 🍌🍍\n\n#talkingfruit #funnyfruit #fruitcomedy #fruitai #aivideo #fyp #viral #myanmar`
     ],
     asmr: [
-      `💎 မျက်စိပသာဒ ဖြစ်စေမယ့် ဖန်သားအသီး (Glass Fruit ASMR) ✨ နားကြပ်တပ်ပြီး နားထောင်ကြည့်ပါ 🎧🍇\n\n#glassfruit #fruitasmr #asmr #satisfying #oddlysatisfying #fruitai #aiart #aivideo #fyp #viral`,
-      `🪄 ကြည့်လေ စိတ်ချမ်းသာလေ ဖြစ်စေမယ့် AI ဖန်သားအသီးလေးများ 😍 ဘယ်အရောင်လေး အလှဆုံးလဲ? ✨\n\n#crystal果 #glassfruits #satisfyingvideos #fruitai #aiart #fypシ #myanmarai`
+      `💎 မျက်စိပသာဒ ဖြစ်စေမယ့် ဖန်သားအသီး (Glass Fruit ASMR) ✨🎧🍇\n\n#glassfruit #fruitasmr #asmr #satisfying #fruitai #aiart #fyp #viral`
     ],
     global: [
-      `Wait till the end! 😱🍓 Cute AI Talking Fruits ✨ Which fruit is your favorite? Comment below 👇❤️\n\n#fruitai #talkingfruit #cutefruit #glassfruit #aivideo #aianimation #fyp #foryou #viral #trending #satisfying`,
-      `So cute you will watch twice! 😍🍉 AI Fruit World ✨ Follow for daily cute fruit videos! ❤️\n\n#aifruit #talkingfruits #cutefruits #aiart #aigenerated #fypシ #viralvideos #trendingnow`
+      `Wait till the end! 😱🍓 Cute AI Talking Fruits ✨ Which fruit is your favorite? 👇❤️\n\n#fruitai #talkingfruit #cutefruit #glassfruit #aivideo #fyp #viral #trending`
     ],
     comment: [
-      `👇 မေးခွန်းလေး ဖြေသွားပါဦး! သင်အကြိုက်ဆုံး အသီးက ဘာလဲ? 🍓🥭🍉🍇\n၁။ စတော်ဘယ်ရီ 🍓\n၂။ သရက်သီး 🥭\n၃။ ဖရဲသီး 🍉\n၄။ စပျစ်သီး 🍇\n\n${topTags}`,
-      `🤔 ဒီအသီးလေးတွေထဲက တစ်လုံးကို ရွေးရမယ်ဆိုရင် ဘယ်တစ်လုံးကို ရွေးမလဲ? Comment မှာ နံပါတ်ရေးသွားနော် 👇😍\n\n${topTags}`
+      `👇 သင်အကြိုက်ဆုံး အသီးက ဘာလဲ? 🍓🥭🍉🍇 Comment မှာ ရေးသွားနော်!\n\n${topTags}`
     ]
   };
-
   if (type === 'tags') {
     const cleanText = cap.value.split('\n\n#')[0].trim();
     cap.value = (cleanText ? cleanText + '\n\n' : '') + topTags;
-    notify('#️⃣ View အတက်မြန်စေမည့် Top 15 Viral Hashtags ထည့်ပြီးပါပြီ!');
+    notify('#️⃣ Top 15 Viral Hashtags ထည့်ပြီးပါပြီ!');
     return;
   }
-
   const list = presets[type];
   cap.value = list[Math.floor(Math.random() * list.length)];
-  notify('🔥 Viral Caption & Hashtags အသစ် ထည့်ပြီးပါပြီ!');
+  notify('🔥 Viral Caption အသစ် ထည့်ပြီးပါပြီ!');
 }
 
 async function loadQueue() {
@@ -231,9 +234,12 @@ async function loadQueue() {
         return;
       }
       box.innerHTML = list.map(i => `
-        <div class="p-3 bg-[#101015] border border-gray-800 rounded-xl flex justify-between items-center">
-          <div class="truncate pr-2"><b class="text-white">${i.fileName}</b><br><span>${i.scheduledDisplay || ''}</span></div>
-          <span class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 shrink-0">${i.status}</span>
+        <div class="p-3 bg-[#101015] border border-gray-800 rounded-xl space-y-1">
+          <div class="flex justify-between items-center">
+            <b class="text-white truncate pr-2">${i.fileName}</b>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${i.status === 'PUBLISHED' ? 'bg-green-500/20 text-green-300' : i.status === 'FAILED' ? 'bg-red-500/20 text-red-300' : 'bg-cyan-500/20 text-cyan-300'}">${i.status}</span>
+          </div>
+          ${i.errorMsg ? `<p class="text-[11px] text-red-400">Error: ${i.errorMsg}</p>` : ''}
         </div>
       `).join('');
     }
@@ -242,11 +248,19 @@ async function loadQueue() {
   }
 }
 
-async function uploadVideo() {
+function uploadVideo() {
   if (!selectedFile) { notify('Video ဖိုင် အရင်ရွေးပါ!'); return; }
   const btn = document.getElementById('submit-btn');
+  const progWrap = document.getElementById('progress-wrap');
+  const progBar = document.getElementById('progress-bar');
+  const progPct = document.getElementById('progress-pct');
+  const progStatus = document.getElementById('progress-status');
+
   btn.disabled = true;
-  btn.textContent = 'Server ပေါ်တင်နေပါသည်...';
+  progWrap.classList.remove('hidden');
+  progBar.style.width = '0%';
+  progPct.textContent = '0%';
+  progStatus.textContent = 'Server သို့ ပေးပို့နေသည်...';
 
   const mode = document.getElementById('mode-input').value;
   const d = document.getElementById('date-input').value;
@@ -261,21 +275,48 @@ async function uploadVideo() {
   fd.append('accessToken', token);
   fd.append('scheduledAt', scheduledAt);
 
-  try {
-    const res = await fetch('/api/schedule-video', { method: 'POST', body: fd });
-    if (res.ok) {
-      notify('✅ အောင်မြင်စွာ သတ်မှတ်ပြီးပါပြီ! Browser ပိတ်ထားနိုင်ပါပြီ။');
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/schedule-video', true);
+
+  xhr.upload.onprogress = function(e) {
+    if (e.lengthComputable) {
+      const pct = Math.round((e.loaded / e.total) * 100);
+      progBar.style.width = pct + '%';
+      progPct.textContent = pct + '%';
+      if (pct === 100) {
+        progStatus.textContent = 'TikTok API သို့ ဆက်လက်ပေးပို့နေသည် (ခဏစောင့်ပါ)...';
+      }
+    }
+  };
+
+  xhr.onload = function() {
+    btn.disabled = false;
+    if (xhr.status === 200) {
+      const res = JSON.parse(xhr.responseText);
+      if (res.task && res.task.status === 'PUBLISHED') {
+        notify('🎉 TikTok အကောင့်ထဲသို့ အောင်မြင်စွာ တင်ပြီးပါပြီ!');
+      } else if (res.task && res.task.status === 'FAILED') {
+        notify('⚠️ TikTok Error: ' + res.task.errorMsg);
+      } else {
+        notify('✅ အောင်မြင်စွာ သတ်မှတ်ပြီးပါပြီ!');
+      }
       loadQueue();
     } else {
-      notify('❌ Server Error ဖြစ်သွားပါသည်။');
+      notify('❌ Server Error: ' + xhr.status);
     }
-  } catch (err) {
-    notify('❌ Server နှင့် ချိတ်ဆက်၍ မရပါ။');
-  } finally {
+    setTimeout(() => progWrap.classList.add('hidden'), 3000);
+  };
+
+  xhr.onerror = function() {
     btn.disabled = false;
-    btn.textContent = 'Cloud Server ပေါ်တင်ပြီး အလိုအလျှောက် Post လုပ်မည်';
-  }
+    progWrap.classList.add('hidden');
+    notify('❌ အင်တာနက် လိုင်းပြတ်တောက်သွားပါသည်။ ထပ်စမ်းကြည့်ပါ။');
+  };
+
+  xhr.send(fd);
 }
 </script>
 </body>
 </html>
+
+```
