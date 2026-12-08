@@ -39,7 +39,6 @@ function saveAuth(data) {
     fs.writeFileSync(TOKEN_FILE, JSON.stringify(data, null, 2));
 }
 
-// TikTok Refresh Token ဖြင့် Access Token အသစ် အလိုအလျှောက် လဲလှယ်ပေးသည့် Function
 async function refreshTikTokToken(clientKey, clientSecret, refreshToken) {
     const params = new URLSearchParams();
     params.append('client_key', clientKey);
@@ -74,7 +73,6 @@ app.get('/', (req, res) => {
     }
 });
 
-// TikTok Content Posting API v2 သို့ တိုက်ရိုက် Video တင်ပေးသည့် Function
 async function publishVideoToTikTokAPI(task) {
     const savedAuth = loadAuth();
     let activeToken = task.accessToken || savedAuth.accessToken;
@@ -132,7 +130,6 @@ async function publishVideoToTikTokAPI(task) {
         return true;
     } catch (err) {
         const errMsg = err.response?.data?.error?.message || err.response?.data?.message || err.message || '';
-        // Token သက်တမ်းကုန်သွားပါက Refresh Token ဖြင့် အလိုအလျှောက် အသစ်ပြန်လဲပြီး ထပ်တင်မည်
         if ((errMsg.toLowerCase().includes('token') || err.response?.status === 401) && clientKey && clientSecret && refreshToken) {
             try {
                 const newToken = await refreshTikTokToken(clientKey, clientSecret, refreshToken);
@@ -146,7 +143,6 @@ async function publishVideoToTikTokAPI(task) {
     }
 }
 
-// 1. Website မှ Video နှင့် အချိန်သတ်မှတ်ချက်ကို လက်ခံသည့် API
 app.post('/api/schedule-video', upload.single('video'), async (req, res) => {
     try {
         if (!req.file) {
@@ -154,7 +150,6 @@ app.post('/api/schedule-video', upload.single('video'), async (req, res) => {
         }
         const { caption, privacy, username, accessToken, refreshToken, clientKey, clientSecret, scheduledAt } = req.body;
         
-        // Token အချက်အလက်များကို Server တွင် သိမ်းဆည်းထားမည်
         if (accessToken || refreshToken) {
             saveAuth({ accessToken, refreshToken, clientKey, clientSecret, updatedAt: Date.now() });
         }
@@ -200,12 +195,10 @@ app.post('/api/schedule-video', upload.single('video'), async (req, res) => {
     }
 });
 
-// 2. လက်ရှိ Queue စာရင်းကို ပြန်ကြည့်သည့် API
 app.get('/api/schedules', (req, res) => {
     res.json(loadSchedules());
 });
 
-// 3. Cron Job (စက္ကန့် ၃၀ တိုင်း စစ်ဆေးမည်)
 cron.schedule('*/30 * * * * *', async () => {
     const schedules = loadSchedules();
     const now = Date.now();
